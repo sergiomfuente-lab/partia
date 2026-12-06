@@ -66,6 +66,12 @@ const s = StyleSheet.create({
   rCol3: { width: "21%", textAlign: "right" },
   rCol4: { width: "21%", textAlign: "right" },
 
+  // Columnas conceptos (facturas manuales y servicios libres)
+  dCol1: { width: "52%" },
+  dCol2: { width: "16%", textAlign: "right" },
+  dCol3: { width: "16%", textAlign: "right" },
+  dCol4: { width: "16%", textAlign: "right" },
+
   // Totales
   totalesBox:    { flexDirection: "row", justifyContent: "flex-end", marginTop: 12 },
   totalesInner:  { width: 200 },
@@ -191,6 +197,27 @@ export default function FacturaPDF({ factura, usuario, empresa }: { factura: any
               </View>
             )}
 
+            {/* Servicios libres */}
+            {orden.serviciosLibres?.length > 0 && (
+              <View>
+                <Text style={s.seccionLabel}>Otros servicios</Text>
+                <View style={s.tablaHeader}>
+                  <Text style={[s.tablaHeaderTxt, s.dCol1]}>Descripción</Text>
+                  <Text style={[s.tablaHeaderTxt, s.dCol2]}>Cantidad</Text>
+                  <Text style={[s.tablaHeaderTxt, s.dCol3]}>Coste</Text>
+                  <Text style={[s.tablaHeaderTxt, s.dCol4]}>Total</Text>
+                </View>
+                {orden.serviciosLibres.map((l: any) => (
+                  <View key={l.id} style={s.tablaRow}>
+                    <Text style={[s.tablaTxt, s.dCol1]}>{l.descripcion}</Text>
+                    <Text style={[s.tablaGris, s.dCol2]}>{l.cantidad}</Text>
+                    <Text style={[s.tablaGris, s.dCol3]}>{l.precio.toFixed(2)}</Text>
+                    <Text style={[s.tablaTxt, s.dCol4]}>{(l.cantidad * l.precio).toFixed(2)}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
             {/* Recambios */}
             {orden.repuestos.length > 0 && (
               <View>
@@ -215,6 +242,29 @@ export default function FacturaPDF({ factura, usuario, empresa }: { factura: any
             )}
           </View>
         ))}
+
+        {/* CONCEPTOS (factura manual, sin orden) */}
+        {factura.lineasDirectas?.length > 0 && (
+          <View>
+            <Text style={s.seccionLabel}>Conceptos</Text>
+            <View style={s.tablaHeader}>
+              <Text style={[s.tablaHeaderTxt, s.dCol1]}>Descripción</Text>
+              <Text style={[s.tablaHeaderTxt, s.dCol2]}>Cantidad</Text>
+              <Text style={[s.tablaHeaderTxt, s.dCol3]}>Precio</Text>
+              <Text style={[s.tablaHeaderTxt, s.dCol4]}>Total</Text>
+            </View>
+            {factura.lineasDirectas.map((l: any) => (
+              <View key={l.id} style={s.tablaRow}>
+                <Text style={[s.tablaTxt, s.dCol1]}>{l.descripcion}</Text>
+                <Text style={[s.tablaGris, s.dCol2]}>
+                  {l.cantidad}{l.tipoServicio?.unidad ? ` ${l.tipoServicio.unidad}` : ""}
+                </Text>
+                <Text style={[s.tablaGris, s.dCol3]}>{l.precioVenta.toFixed(2)}</Text>
+                <Text style={[s.tablaTxt, s.dCol4]}>{(l.cantidad * l.precioVenta).toFixed(2)}</Text>
+              </View>
+            ))}
+          </View>
+        )}
 
         {/* TOTALES */}
         <View style={s.totalesBox}>

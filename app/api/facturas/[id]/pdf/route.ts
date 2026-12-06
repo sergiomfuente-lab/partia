@@ -17,11 +17,14 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
       where: { id, empresaId },
       include: {
         cliente: true,
+        // Líneas de las facturas manuales (sin orden)
+        lineasDirectas: { include: { tipoServicio: true }, orderBy: { createdAt: "asc" } },
         ordenes: {
           include: {
-            servicios:  { include: { tipoServicio: true } },
-            repuestos:  true,
-            maquina:    true,
+            servicios:       { include: { tipoServicio: true } },
+            serviciosLibres: true,
+            repuestos:       true,
+            maquina:         true,
           },
         },
       },
